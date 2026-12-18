@@ -5,7 +5,7 @@
 // Before copying, it preflights the screenshots so a local run fails loudly
 // with the exact file at fault instead of a bare dossier refusal.
 
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
@@ -37,7 +37,45 @@ function screenshotProblems(dir: string): string[] {
   return problems;
 }
 
-const problems = screenshotProblems(join(here, 'screenshots'));
+/** Pixel size from a JPEG's SOF marker or a PNG's IHDR, without decoding it. */
+function imageSize(path: string): { width: number; height: number } | null {
+  const bytes = readFileSync(path);
+  if (bytes.length > 24 && bytes[0] === 0x89 && bytes[1] === 0x50) {
+    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+  }
+  for (let i = 2; i + 9 < bytes.length; i++) {
+    if (bytes[i] !== 0xff) continue;
+    const marker = bytes[i + 1]!;
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { height: bytes.readUInt16BE(i + 5), width: bytes.readUInt16BE(i + 7) };
+    }
+    i += 1 + bytes.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
+/** The gate's screenshot geometry: long side at most 1280, short side at least 480. */
+function screenshotGeometryProblems(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  const problems: string[] = [];
+  for (const name of readdirSync(dir).filter((n) => !n.startsWith('.')).sort()) {
+    const size = imageSize(join(dir, name));
+    if (!size) {
+      problems.push(`screenshots/${name} has no readable PNG/JPEG header`);
+      continue;
+    }
+    const long = Math.max(size.width, size.height);
+    const short = Math.min(size.width, size.height);
+    if (long > 1280) problems.push(`screenshots/${name} is ${size.width}x${size.height}; long side over 1280`);
+    if (short < 480) problems.push(`screenshots/${name} is ${size.width}x${size.height}; short side under 480`);
+  }
+  return problems;
+}
+
+const problems = [
+  ...screenshotProblems(join(here, 'screenshots')),
+  ...screenshotGeometryProblems(join(here, 'screenshots')),
+];
 if (!existsSync(join(here, 'game', 'index.html'))) {
   problems.push('game/index.html is missing (the page a browser opens)');
 }
