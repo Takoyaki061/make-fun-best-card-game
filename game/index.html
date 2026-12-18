@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIDEBOUND — Lanterns on the Black Water</title>
+<link rel="stylesheet" href="css/table.css">
+</head>
+<body>
+<div id="sea" aria-hidden="true">
+  <div class="moon"></div>
+  <div class="stars"></div>
+  <div class="mist mist-a"></div>
+  <div class="mist mist-b"></div>
+</div>
+
+<main id="stage">
+  <!-- ======================= TITLE ======================= -->
+  <section id="title-screen" class="screen">
+    <div class="title-lanterns" aria-hidden="true">
+      <span class="hang-lantern" style="--x:8%;--d:0s"></span>
+      <span class="hang-lantern" style="--x:22%;--d:1.2s"></span>
+      <span class="hang-lantern" style="--x:78%;--d:.6s"></span>
+      <span class="hang-lantern" style="--x:92%;--d:1.8s"></span>
+    </div>
+    <p class="kicker">A TRICK-TAKING DUEL ON THE BLACK WATER</p>
+    <h1 class="game-title">TIDE<span>BOUND</span></h1>
+    <p class="tagline">Out-play <strong>Morrow, Keeper of the Black Water</strong>, trick by trick.
+      Follow the led suit, time your trumps, steal the Lantern cards — and keep your light alive.</p>
+
+    <div id="title-fan" aria-hidden="true"></div>
+
+    <div class="title-actions">
+      <button id="btn-play" class="big-btn">▶ &nbsp;Light the lanterns — play</button>
+      <button id="btn-how" class="ghost-btn">How to play</button>
+    </div>
+    <p class="title-keys">Mouse or keys <b>1–7</b> play a card · <b>P</b> peek · <b>X</b> swap · <b>S</b> surge · <b>M</b> mute</p>
+    <p id="title-record" class="title-record"></p>
+  </section>
+
+  <!-- ======================= TABLE ======================= -->
+  <section id="table-screen" class="screen hidden">
+    <header id="hud">
+      <div class="fighter" id="hud-warden">
+        <div class="fighter-head">
+          <span class="avatar avatar-warden" aria-hidden="true">☾</span>
+          <div>
+            <div class="fighter-name">MORROW</div>
+            <div class="fighter-sub">Keeper of the Black Water</div>
+          </div>
+          <div class="lantern-score" title="Lantern cards captured">🏮 <b id="warden-lanterns">0</b></div>
+        </div>
+        <div class="hp-row">
+          <div class="hp-bar"><div id="warden-hp-fill" class="hp-fill warden"></div></div>
+          <div class="hp-num"><span id="warden-hp">24</span> ♥</div>
+        </div>
+        <div class="tide-row" title="Morrow's tide — at 3 he may Surge">
+          <span class="tide-label">his tide</span><span id="warden-tide" class="tide-pips"></span>
+        </div>
+      </div>
+
+      <div id="hud-center">
+        <div id="trump-banner"></div>
+        <div id="round-line">Round 1 · Trick 1 of 7</div>
+        <button id="btn-mute" class="mini-btn" title="Mute (M)">♪</button>
+        <button id="btn-help2" class="mini-btn" title="How to play (H)">?</button>
+      </div>
+
+      <div class="fighter" id="hud-player">
+        <div class="fighter-head">
+          <span class="avatar avatar-player" aria-hidden="true">🏮</span>
+          <div>
+            <div class="fighter-name">YOU</div>
+            <div class="fighter-sub">the Lantern-Bearer</div>
+          </div>
+          <div class="lantern-score" title="Lantern cards captured">🏮 <b id="player-lanterns">0</b></div>
+        </div>
+        <div class="hp-row">
+          <div class="hp-bar"><div id="player-hp-fill" class="hp-fill player"></div></div>
+          <div class="hp-num"><span id="player-hp">24</span> ♥</div>
+        </div>
+        <div class="tide-row" title="Your tide — spend it on abilities">
+          <span class="tide-label">your tide</span><span id="player-tide" class="tide-pips"></span>
+        </div>
+      </div>
+    </header>
+
+    <div id="felt">
+      <div id="speech" class="hidden"><span id="speech-text"></span></div>
+
+      <div class="hand-row" id="warden-row">
+        <div class="pile" id="warden-pile" title="Tricks Morrow has taken"></div>
+        <div id="warden-hand" class="hand"></div>
+        <div class="deck" id="deck" title="The deck"><span id="deck-count"></span></div>
+      </div>
+
+      <div id="trick-zone">
+        <div class="trick-slot" id="slot-warden"><span class="slot-label">MORROW</span></div>
+        <div id="trick-verdict"></div>
+        <div class="trick-slot" id="slot-player"><span class="slot-label">YOU</span></div>
+      </div>
+
+      <div id="prompt-line">Your lead — choose a card.</div>
+
+      <div class="hand-row" id="player-row">
+        <div class="pile" id="player-pile" title="Tricks you have taken"></div>
+        <div id="player-hand" class="hand"></div>
+        <div id="abilities">
+          <button id="btn-peek" class="ability" title="Reveal Morrow's hand for this round (P)">
+            <span class="ab-icon">👁</span><span class="ab-name">PEEK</span><span class="ab-cost">2 tide</span>
+          </button>
+          <button id="btn-swap" class="ability" title="Exchange one of your cards with the deck (X)">
+            <span class="ab-icon">⇄</span><span class="ab-name">SWAP</span><span class="ab-cost">3 tide</span>
+          </button>
+          <button id="btn-surge" class="ability" title="Your next card counts +4 (S)">
+            <span class="ab-icon">⚡</span><span class="ab-name">SURGE</span><span class="ab-cost">3 tide</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="fx-layer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ======================= END ======================= -->
+  <section id="end-screen" class="screen hidden">
+    <p class="kicker" id="end-kicker">THE DUEL IS DONE</p>
+    <h2 id="end-title">THE LANTERNS ARE LIT</h2>
+    <p id="end-story"></p>
+    <div id="end-lanterns" aria-hidden="true"></div>
+    <div id="end-stats"></div>
+    <div class="title-actions">
+      <button id="btn-again" class="big-btn">▶ &nbsp;Play again</button>
+      <button id="btn-title" class="ghost-btn">Back to title</button>
+    </div>
+  </section>
+
+  <!-- ======================= HELP ======================= -->
+  <div id="help-overlay" class="hidden" role="dialog" aria-label="How to play">
+    <div class="help-card">
+      <h3>How TIDEBOUND is played</h3>
+      <p>You and Morrow each hold <b>7 cards</b>. One suit is <b>trump</b> — the rising tide —
+        and it changes every round. The leader plays a card; the other <b>must follow that suit</b>
+        if they can. Highest card of the led suit takes the trick, unless a trump is played:
+        any trump beats any non-trump. The trick's winner leads the next one.</p>
+      <ul>
+        <li><b>Damage:</b> the loser of a trick takes <b>2 ♥</b>, +1 for a crushing margin (5+),
+          +1 for an <b>Undertow</b> (a low trump drowning a 9+), +1 on a 3-trick streak,
+          and the round's last trick is the <b>Golden Trick</b>: +2.</li>
+        <li><b>Lantern cards</b> (the 11s, 🏮) are worth stealing: capturing one scores a lantern,
+          heals you 1 ♥ and adds +1 damage to that trick.</li>
+        <li><b>Tide</b> fills when you lose a trick or win with trump. Spend it:
+          <b>👁 Peek</b> (2) reveals Morrow's hand, <b>⇄ Swap</b> (3) exchanges a card with the deck,
+          <b>⚡ Surge</b> (3) makes your next card count +4. Morrow surges too — watch his tide pips.</li>
+        <li>First duellist at <b>0 ♥</b> goes under. From round 3 the water turns:
+          Morrow's tricks hit +1 harder.</li>
+      </ul>
+      <div id="help-suits"></div>
+      <button id="btn-close-help" class="big-btn small">Back to the water</button>
+    </div>
+  </div>
+
+  <div id="banner" class="hidden"><div id="banner-title"></div><div id="banner-sub"></div></div>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
